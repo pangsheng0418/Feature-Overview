@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#06101f" />
+  <title>跑管家｜TUR 路跑賽事管理系統 預期效益與功能介紹</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            hudDeep: '#06101f',
+            hudNavy: '#0b1c36',
+            hudCyan: '#38bdf8',
+            hudCyanBright: '#7dd3fc',
+            hudGold: '#facc15',
+            hudEmerald: '#34d399',
+          },
+          fontFamily: {
+            sans: ['"Noto Sans TC"', '"PingFang TC"', '"Microsoft JhengHei"', 'Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --font-scale: 1;
+    }
+
+    html {
+      font-size: calc(16px * var(--font-scale));
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 15% 10%, rgba(14, 165, 233, 0.18), transparent 42%),
+        radial-gradient(circle at 85% 18%, rgba(250, 204, 21, 0.09), transparent 36%),
+        linear-gradient(180deg, #06101f 0%, #09182f 55%, #06101f 100%);
+    }
+
+    /* 流光斜體 TUR 標誌動畫 */
+    .brand-shimmer {
+      background: linear-gradient(90deg, #38bdf8, #facc15, #38bdf8);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shimmer 5s linear infinite;
+    }
+
+    @keyframes shimmer {
+      to {
+        background-position: 200% center;
+      }
+    }
+
+    /* 頁籤切換淡入動畫 */
+    .tab-panel {
+      display: none;
+    }
+    .tab-panel.active {
+      display: block;
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* FAQ 展開箭頭切換 */
+    details summary::-webkit-details-marker {
+      display: none;
+    }
+    details[open] .faq-icon {
+      transform: rotate(45deg);
+      color: #facc15;
+    }
+  </style>
+</head>
+<body class="text-slate-100 min-h-screen antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+  <!-- 1. 頂部固定導覽列 (Sticky Topbar) -->
+  <header class="sticky top-0 z-50 backdrop-blur-md bg-[#06101f]/85 border-b border-sky-400/25">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- 左側品牌標誌 -->
+      <div class="flex items-center gap-2.5">
+        <span class="brand-shimmer italic font-black text-2xl tracking-wider select-none">TUR</span>
+        <span class="font-bold text-base sm:text-lg text-white">跑管家｜系統介紹</span>
+        <span class="hidden sm:inline-block text-xs font-bold text-yellow-400 border border-yellow-400/45 bg-yellow-400/10 px-2.5 py-0.5 rounded-full">
+          v7.3-collab
+        </span>
+      </div>
+
+      <!-- 右側字體縮放與返回首頁 -->
+      <div class="flex items-center gap-2">
+        <div class="inline-flex items-center bg-[#0f2240]/90 border border-sky-400/25 rounded-full p-0.5" aria-label="全域字體大小切換">
+          <button type="button" onclick="setFontScale(1, this)" class="font-btn active px-2.5 py-1 text-xs font-bold rounded-full transition-all bg-sky-400 text-[#06101f]">A</button>
+      <!-- 右側字體縮放 -->
+      <div class="flex items-center gap-2">
+        <div class="inline-flex items-center bg-[#0f2240]/90 border border-sky-400/25 rounded-full p-0.5" aria-label="全域字體大小切換">
+          <button type="button" onclick="setFontScale(1, this)" class="font-btn active px-2.5 py-1 text-xs font-bold rounded-full transition-all bg-sky-400 text-[#06101f]">A</button>
+          <button type="button" onclick="setFontScale(1.1, this)" class="font-btn px-2.5 py-1 text-xs font-bold rounded-full transition-all text-slate-300 hover:text-white">A+</button>
+          <button type="button" onclick="setFontScale(1.22, this)" class="font-btn px-2.5 py-1 text-xs font-bold rounded-full transition-all text-slate-300 hover:text-white">A++</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 pt-6 pb-16 space-y-10">
+
+    <!-- 2. Hero 主視覺卡片 -->
+    <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0d2344]/95 to-[#07152b]/95 border border-sky-400/45 p-6 sm:p-8 shadow-2xl shadow-black/40">
+      <!-- 背景光暈點綴 -->
+      <div class="pointer-events-none absolute -top-16 -right-16 w-64 h-64 rounded-full bg-sky-400/15 blur-3xl"></div>
+
+      <div class="relative z-10">
+        <div class="inline-block text-xs font-bold tracking-wider text-sky-300 bg-sky-400/10 border border-sky-400/35 px-3 py-1 rounded-full mb-3">
+          社團法人台灣超級馬拉松運動協會（TUR）一體化 PWA 平台
+        </div>
+
+        <h1 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight mb-3">
+          跑管家 <span class="text-yellow-400">TUR 路跑賽事管理系統</span>
+        </h1>
+
+        <p class="text-slate-300 text-sm sm:text-base max-w-3xl leading-relaxed mb-6">
+          整合「多元線上報名、協作式團報、對帳配號、離線優先 Web NFC 晶片計時、GPX 即時賽道地圖追蹤、歷年成績與八百壯士英雄榜、DUV 送審及完賽證書」全流程，無論跑者或主辦團隊，用手機或電腦打開即可使用。
+        </p>
+
+        <!-- 4 張精選亮點小卡 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+          <div class="bg-[#06101f]/60 border border-sky-400/25 border-l-4 border-l-yellow-400 rounded-xl p-3.5">
+            <strong class="block text-sm text-white mb-1">🌐 協作式線上團報（NEW）</strong>
+            <span class="text-xs text-slate-400 leading-snug block">團長開團傳 LINE → 各地團員自填 → 團長統一匯款</span>
+          </div>
+          <div class="bg-[#06101f]/60 border border-sky-400/25 border-l-4 border-l-sky-400 rounded-xl p-3.5">
+            <strong class="block text-sm text-white mb-1">📡 Web NFC 離線計時</strong>
+            <span class="text-xs text-slate-400 leading-snug block">手機自助寫卡報到、棄賽回報，斷網照常感應補傳</span>
+          </div>
+          <div class="bg-[#06101f]/60 border border-sky-400/25 border-l-4 border-l-emerald-400 rounded-xl p-3.5">
+            <strong class="block text-sm text-white mb-1">🗺️ 即時戰情與賽道地圖</strong>
+            <span class="text-xs text-slate-400 leading-snug block">免登入看分組動態排名、GPX 軌跡與親友釘選</span>
+          </div>
+          <div class="bg-[#06101f]/60 border border-sky-400/25 border-l-4 border-l-sky-400 rounded-xl p-3.5">
+            <strong class="block text-sm text-white mb-1">🏆 英雄榜與高清證書</strong>
+            <span class="text-xs text-slate-400 leading-snug block">自動歸併八百壯士、一鍵下載官方／客製完賽證書</span>
+          </div>
+        </div>
+
+        <!-- 快速導覽膠囊連結 -->
+        <nav class="flex flex-wrap gap-2" aria-label="頁面快速導覽">
+          <a href="#benefits" class="text-xs sm:text-sm font-semibold px-3.5 py-1.5 rounded-full bg-sky-400/10 border border-sky-400/30 text-sky-300 hover:bg-sky-400/25 hover:text-white transition">✨ 預期效益</a>
+          <a href="#features" class="text-xs sm:text-sm font-semibold px-3.5 py-1.5 rounded-full bg-sky-400/10 border border-sky-400/30 text-sky-300 hover:bg-sky-400/25 hover:text-white transition">🧩 核心功能</a>
+          <a href="#roles" class="text-xs sm:text-sm font-semibold px-3.5 py-1.5 rounded-full bg-sky-400/10 border border-sky-400/30 text-sky-300 hover:bg-sky-400/25 hover:text-white transition">🛡️ 角色權責</a>
+          <a href="#faq" class="text-xs sm:text-sm font-semibold px-3.5 py-1.5 rounded-full bg-sky-400/10 border border-sky-400/30 text-sky-300 hover:bg-sky-400/25 hover:text-white transition">❓ 常見問題</a>
+          <a href="#pwa" class="text-xs sm:text-sm font-semibold px-3.5 py-1.5 rounded-full bg-sky-400/10 border border-sky-400/30 text-sky-300 hover:bg-sky-400/25 hover:text-white transition">📲 安裝到桌面</a>
+        </nav>
+      </div>
+    </section>
+
+    <!-- 3. 區塊 1：系統預期效益 -->
+    <section id="benefits" class="scroll-mt-20">
+      <div class="flex items-center gap-3 pb-2.5 mb-5 border-b border-sky-400/25">
+        <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-500 to-sky-300 text-[#06101f] font-black flex items-center justify-center text-sm shrink-0">1</span>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-white">系統預期效益</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <article class="bg-[#0f2240]/75 border border-sky-400/25 hover:border-sky-400/55 rounded-2xl p-5 transition-all hover:-translate-y-0.5">
+          <div class="text-2xl mb-2">⚡</div>
+          <h3 class="text-base font-bold text-sky-300 mb-1.5">大幅節省人力與對帳成本</h3>
+          <p class="text-sm text-slate-300 leading-relaxed">整合個人、單機團報、協作團報與多場聯報，支援整團一鍵入帳、PAYUNi 自動銷帳配號與自動寄信，顯著減少人工核帳作業。</p>
+        </article>
+        <article class="bg-[#0f2240]/75 border border-sky-400/25 hover:border-sky-400/55 rounded-2xl p-5 transition-all hover:-translate-y-0.5">
+          <div class="text-2xl mb-2">🤝</div>
+          <h3 class="text-base font-bold text-sky-300 mb-1.5">優化跑團揪團與報名體驗</h3>
+          <p class="text-sm text-slate-300 leading-relaxed">首創協作式線上團報，團員透過 LINE 連結自助填報，草稿隔離不佔名額且嚴格去個資，跨早鳥期自動重算金額，減輕團長負擔。</p>
+        </article>
+        <article class="bg-[#0f2240]/75 border border-sky-400/25 hover:border-sky-400/55 rounded-2xl p-5 transition-all hover:-translate-y-0.5">
+          <div class="text-2xl mb-2">🛡️</div>
+          <h3 class="text-base font-bold text-sky-300 mb-1.5">強化現場計時穩定與安全</h3>
+          <p class="text-sm text-slate-300 leading-relaxed">離線優先（Offline-First）Web NFC 架構，山區斷網仍可毫秒感應暫存並自動補傳；結合選手自助報到、DNF 棄賽回報與 GPX 地圖追蹤。</p>
+        </article>
+        <article class="bg-[#0f2240]/75 border border-sky-400/25 hover:border-sky-400/55 rounded-2xl p-5 transition-all hover:-translate-y-0.5">
+          <div class="text-2xl mb-2">✅</div>
+          <h3 class="text-base font-bold text-sky-300 mb-1.5">落實標準化流程與防呆把關</h3>
+          <p class="text-sm text-slate-300 leading-relaxed">後台「五階段把關作業流」搭配四層角色權限隔離、最終配號交棒與 LOCK 結案 3 大防呆，有效杜絕誤操作與資料污染。</p>
+        </article>
+        <article class="bg-[#0f2240]/75 border border-sky-400/25 hover:border-sky-400/55 rounded-2xl p-5 transition-all hover:-translate-y-0.5 md:col-span-2 lg:col-span-2">
+          <div class="text-2xl mb-2">🏅</div>
+          <h3 class="text-base font-bold text-sky-300 mb-1.5">提升品牌形象與國際接軌</h3>
+          <p class="text-sm text-slate-300 leading-relaxed">提供免登入即時成績戰情室、歷年成績歸併與「八百壯士英雄榜」，並可一鍵匯出 DUV 國際超馬送審格式與批次高清完賽證書，全面提升賽事專業度。</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 4. 區塊 2：各功能介紹綱要 (互動式 4 頁籤) -->
+    <section id="features" class="scroll-mt-20">
+      <div class="flex items-center gap-3 pb-2.5 mb-5 border-b border-sky-400/25">
+        <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-500 to-sky-300 text-[#06101f] font-black flex items-center justify-center text-sm shrink-0">2</span>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-white">各功能介紹綱要</h2>
+      </div>
+
+      <!-- Tabs 按鈕列 -->
+      <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 mb-5" role="tablist">
+        <button type="button" onclick="switchTab('tab-reg', this)" class="tab-btn active px-4 py-2.5 rounded-xl font-bold text-sm transition-all bg-gradient-to-r from-sky-600 to-sky-500 text-white shadow-lg shadow-sky-500/25 border border-transparent">
+          📝 活動報名
+        </button>
+        <button type="button" onclick="switchTab('tab-nfc', this)" class="tab-btn px-4 py-2.5 rounded-xl font-bold text-sm transition-all bg-[#0f2240]/75 text-slate-300 border border-sky-400/25 hover:border-sky-400 hover:text-white">
+          📡 晶片計時
+        </button>
+        <button type="button" onclick="switchTab('tab-score', this)" class="tab-btn px-4 py-2.5 rounded-xl font-bold text-sm transition-all bg-[#0f2240]/75 text-slate-300 border border-sky-400/25 hover:border-sky-400 hover:text-white">
+          🏆 成績與證書
+        </button>
+        <button type="button" onclick="switchTab('tab-admin', this)" class="tab-btn px-4 py-2.5 rounded-xl font-bold text-sm transition-all bg-[#0f2240]/75 text-slate-300 border border-sky-400/25 hover:border-sky-400 hover:text-white">
+          ⚙️ 賽事後台
+        </button>
+      </div>
+
+      <!-- 頁籤 1：活動報名 -->
+      <div id="tab-reg" class="tab-panel active space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-[#0f2240]/75 border border-sky-400/25 rounded-2xl p-5">
+            <h4 class="font-bold text-white text-base mb-1.5">👤 會員中心與個人報名</h4>
+            <p class="text-sm text-slate-300 leading-relaxed">支援會員資料與 5 種飲食習慣（葷／全素／蛋奶／五辛／鍋邊）一鍵帶入；卡片直接預覽富文本簡章、自動判別早鳥價，並支援住宿費與運動用品自填加購。</p>
+          </div>
+          <div class="bg-[#0f2240]/75 border border-sky-400/25 rounded-2xl p-5">
+            <h4 class="font-bold text-white text-base mb-1.5 flex items-center gap-2">
+              <span>👥 團體報名</span>
+              <span class="text-[11px] font-extrabold bg-yellow-400 text-[#06101f] px-2 py-0.5 rounded-full">v7.3 新增協作</span>
+            </h4>
+            <p class="text-sm text-slate-300 leading-relaxed">支援 2～50 人團報，提供「單機一次填寫」與「協作式線上團報」雙模式；後台可整團一鍵入帳配號並合併寄送通知信。</p>
+          </div>
+          <div class="bg-[#0f2240]/75 border border-sky-400/25 rounded-2xl p-5">
+            <h4 class="font-bold text-white text-base mb-1.5">🛒 多場聯合報名</h4>
+            <p class="text-sm text-slate-300 leading-relaxed">一次填表即可勾選同一承辦人名下多場賽事，產生唯一合併單號，辦理一次匯款即可跨場完成對帳配號。</p>
+          </div>
+          <div class="bg-[#0f2240]/75 border border-sky-400/25 rounded-2xl p-5">
+            <h4 class="font-bold text-white text-base mb-1.5">🔍 45 分鐘雙因子查改</h4>
+            <p class="text-sm text-slate-300 leading-relaxed">憑「身分證＋序號／團報碼／Email」驗證；未繳費前可自改組別、加購與末五碼，已繳費仍可微調聯絡與飲食資訊，團長可管理全團名單。</p>
+          </div>
+        </div>
+
+        <!-- 協作式線上團報 3 步驟流程圖解 -->
+        <div class="bg-[#06101f]/70 border border-yellow-400/35 rounded-2xl p-5">
+          <div class="text-sm sm:text-base font-extrabold text-yellow-400 mb-3.5">🌐 協作式線上團報 3 步驟流程</div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+            <div class="bg-[#0f2240]/85 border border-sky-400/25 rounded-xl p-4">
+              <span class="inline-block text-[11px] font-extrabold bg-sky-400 text-[#06101f] px-2.5 py-0.5 rounded-full mb-2">STEP 1</span>
+              <strong class="block text-sm text-white mb-1">團長開團取得連結</strong>
+              <p class="text-xs text-slate-300 leading-relaxed">填團名與團長資料（免填末五碼），立即取得專屬團報碼與 LINE 揪團文案。</p>
+            </div>
+            <div class="bg-[#0f2240]/85 border border-sky-400/25 rounded-xl p-4">
+              <span class="inline-block text-[11px] font-extrabold bg-sky-400 text-[#06101f] px-2.5 py-0.5 rounded-full mb-2">STEP 2</span>
+              <strong class="block text-sm text-white mb-1">各地團員自助填報</strong>
+              <p class="text-xs text-slate-300 leading-relaxed">點連結進入去個資名單頁，自行選組別加購加入；送單前憑本人身分證可自改或退出。</p>
+            </div>
+            <div class="bg-[#0f2240]/85 border border-sky-400/25 rounded-xl p-4">
+              <span class="inline-block text-[11px] font-extrabold bg-sky-400 text-[#06101f] px-2.5 py-0.5 rounded-full mb-2">STEP 3</span>
+              <strong class="block text-sm text-white mb-1">團長彙整統一匯款</strong>
+              <p class="text-xs text-slate-300 leading-relaxed">核對名單（可代填長輩或移除誤入者）→ 統一匯款填末五碼 → 一鍵轉正式報名並寄信。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 頁籤 2：晶片計時 -->
+      <div id="tab-nfc" class="tab-panel">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-[#0f2240]/75 border border-sky-400/25 rounded-2xl p-5">
+            <h4 class="font-bold text-white text-base mb-1.5">✍️ 選手自助寫卡報到 ＆ 查卡</h4>
+            <p class="text-sm text-slate-300 leading-relaxed">使用具 NFC 功能之 Android 手機（Chrome）核對身分後，貼近空白晶片卡即可秒速寫卡並自動標記報到，或隨時感應查詢卡內號碼布與組別。（iPhone 跑者可至現場櫃檯由志工協助）</p>
+          </div>
+          <div class="bg-[#0f2240]/75 border border-sky-400/25 rounded-2xl p-5">
+            <h4 class="font-bold text-white text-base mb-1.5">🛑 賽中棄賽回報（DNF）</h4>
+            <p class="text-sm text-slate-300 leading-relaxed">所有手機皆可使用。賽途中若身體不適退賽，可透過 NFC 或手動輸入即時回報大會，利於掌控賽道人數與安排安全接駁。</p>
+          </div>
+          <div class="bg-[#0f2240]/75 border border-sky-400/25 rounded-2xl p-5">
+            <h4 class="font-bold text-white text-base mb-1.5">📱 作業人員三步驟站點執勤</h4>
+            <p class="text-sm text-slate-300 leading-relaxed">依「選活動 → 選站點 → 帳密驗證」登入，嚴格鎖定單一站點權限；內建防連刷防抖、手動補登號碼布、戶外強光模式與紅黃綠全螢幕聲光回饋。</p>
+          </div>
+          <div class="bg-[#0f2240]/75 border border-sky-400/25 rounded-2xl p-5">
+            <h4 class="font-bold text-white text-base mb-1.5">☁️ 離線優先與自動補傳</h4>
+            <p class="text-sm text-slate-300 leading-relaxed">山區或訊號微弱時，感應紀錄毫秒級寫入本機 IndexedDB，背景每 12 秒自動批次合併上傳，恢復網路亦可一鍵雙向同步。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 頁籤 3：成績與證書 -->
+      <div id="tab-score" class="tab-panel">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-[#0f2240]/75 border border-sky-400/25 rounded-2xl p-5">
+            <h4 class="font-bold text-white text-base mb-1.5">📊 即時成績戰情室（免登入）</h4>
+            <p class="text-sm text-slate-300 leading-relaxed">強制分組即時呈現動態排名、號碼布徽章、最新通過站點（亮黃框標示）、累積里程／圈數、均速與完賽時間。</p>
+          </div>
+          <div class="bg-[#0f2240]/75 border border-sky-400/25 rounded-2xl p-5">
+            <h4 class="font-bold text-white text-base mb-1.5">🗺️ GPX / KML 即時賽道地圖</h4>
+            <p class="text-sm text-slate-300 leading-relaxed">承辦人匯入路線軌跡後，跑者與親友可直接於地圖檢視各檢查站、關門時間與選手推估位置，支援「釘選關注親友」與連結分享。</p>
+          </div>
+          <div class="bg-[#0f2240]/75 border border-sky-400/25 rounded-2xl p-5">
+            <h4 class="font-bold text-white text-base mb-1.5">🏅 歷年成績與八百壯士英雄榜</h4>
+            <p class="text-sm text-slate-300 leading-relaxed">整合歷屆與已結案賽事紀錄，純時間格式（HH:mm:ss）即時篩選；系統自動歸併 100K+ 資格場次，提供當年度收合式英雄榜明細。</p>
+          </div>
+          <div class="bg-[#0f2240]/75 border border-sky-400/25 rounded-2xl p-5">
+            <h4 class="font-bold text-white text-base mb-1.5">📜 完賽證書中心</h4>
+            <p class="text-sm text-slate-300 leading-relaxed">採「活動已結案＋選手已完賽」雙重把關，於瀏覽器即時高清繪製官方公版或承辦人客製化底圖完賽證書，一鍵下載珍藏。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 頁籤 4：賽事後台 -->
+      <div id="tab-admin" class="tab-panel space-y-4">
+        <!-- 五階段把關作業流 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <div class="bg-[#06101f]/75 border border-sky-400/25 border-t-4 border-t-sky-400 rounded-xl p-3.5">
+            <div class="text-[11px] font-extrabold text-yellow-400 mb-1">STAGE 1</div>
+            <strong class="block text-sm text-white mb-1">活動設定</strong>
+            <p class="text-xs text-slate-400 leading-snug">一般距離／計時繞圈、早鳥、富文本簡章、GPX 路線與自訂欄位</p>
+          </div>
+          <div class="bg-[#06101f]/75 border border-sky-400/25 border-t-4 border-t-sky-400 rounded-xl p-3.5">
+            <div class="text-[11px] font-extrabold text-yellow-400 mb-1">STAGE 2</div>
+            <strong class="block text-sm text-white mb-1">對帳配號</strong>
+            <p class="text-xs text-slate-400 leading-snug">團報／聯報一鍵入帳、外部 11 欄名單匯入與最終配號交棒</p>
+          </div>
+          <div class="bg-[#06101f]/75 border border-sky-400/25 border-t-4 border-t-sky-400 rounded-xl p-3.5">
+            <div class="text-[11px] font-extrabold text-yellow-400 mb-1">STAGE 3</div>
+            <strong class="block text-sm text-white mb-1">晶片整備</strong>
+            <p class="text-xs text-slate-400 leading-snug">各站作業員綁定檢核、NFC 寫卡驗證、鳴槍起跑統一套用</p>
+          </div>
+          <div class="bg-[#06101f]/75 border border-sky-400/25 border-t-4 border-t-sky-400 rounded-xl p-3.5">
+            <div class="text-[11px] font-extrabold text-yellow-400 mb-1">STAGE 4</div>
+            <strong class="block text-sm text-white mb-1">賽道管制</strong>
+            <p class="text-xs text-slate-400 leading-snug">各站通過人數監控、未歸隊預警與異常感應一鍵作廢</p>
+          </div>
+          <div class="bg-[#06101f]/75 border border-sky-400/25 border-t-4 border-t-sky-400 rounded-xl p-3.5">
+            <div class="text-[11px] font-extrabold text-yellow-400 mb-1">STAGE 5</div>
+            <strong class="block text-sm text-white mb-1">結案鎖定</strong>
+            <p class="text-xs text-slate-400 leading-snug">降組罰秒調整、3 大防呆檢核、輸入 LOCK 結案並開放證書</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-[#0f2240]/75 border border-sky-400/25 rounded-2xl p-5">
+            <h4 class="font-bold text-white text-base mb-1.5">📦 專區 2｜報表匯出 ＆ 批次證書</h4>
+            <p class="text-sm text-slate-300 leading-relaxed">一鍵匯出全場成績 Excel、DUV 國際超馬送審表與八百壯士彙整表；內建客製化證書設計器，支援批次匯出 .zip 圖檔包或合併 .pdf 證書冊。</p>
+          </div>
+          <div class="bg-[#0f2240]/75 border border-sky-400/25 rounded-2xl p-5">
+            <h4 class="font-bold text-white text-base mb-1.5">📢 專區 3～5 ＆ 雲端同步</h4>
+            <p class="text-sm text-slate-300 leading-relaxed">包含首頁最新消息排程發布、四層權責與作業員站點鎖定（專區 3）、歷年 13 欄成績匯入（專區 4），以及 Google 試算表 12 表雙向同步與 JSON 備份還原（專區 5）。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. 區塊 3：四層角色權責速覽 -->
+    <section id="roles" class="scroll-mt-20">
+      <div class="flex items-center gap-3 pb-2.5 mb-5 border-b border-sky-400/25">
+        <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-500 to-sky-300 text-[#06101f] font-black flex items-center justify-center text-sm shrink-0">3</span>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-white">四層角色權責速覽</h2>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-[#0f2240]/75 border border-sky-400/25 rounded-2xl p-4">
+          <div class="font-extrabold text-yellow-400 text-sm sm:text-base mb-1.5">🏃 民眾 / 跑者（免登入）</div>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">瀏覽簡章、參與個人／團報／協作團報／聯報、45 分鐘查改、自助 NFC 寫卡報到、查成績地圖與下載完賽證書。</p>
+        </div>
+        <div class="bg-[#0f2240]/75 border border-sky-400/25 rounded-2xl p-4">
+          <div class="font-extrabold text-yellow-400 text-sm sm:text-base mb-1.5">📡 現場作業員 (operator)</div>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">嚴格鎖定「單一活動＋單一站點」（寫卡／報到／CP 站／終點／繞圈），專注現場感應執勤，禁止進入後台管理。</p>
+        </div>
+        <div class="bg-[#0f2240]/75 border border-sky-400/25 rounded-2xl p-4">
+          <div class="font-extrabold text-yellow-400 text-sm sm:text-base mb-1.5">🏟️ 賽事承辦人 (organizer)</div>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">獨立管理本人名下賽事，涵蓋專區 1 五階段把關、專區 2 結案報表與批次證書、最新消息發布與精簡雲端同步。</p>
+        </div>
+        <div class="bg-[#0f2240]/75 border border-sky-400/25 rounded-2xl p-4">
+          <div class="font-extrabold text-yellow-400 text-sm sm:text-base mb-1.5">🛡️ 最高管理員 (super_admin)</div>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">全平台專區 1～5 管理、跨承辦人檢視、帳號權限分配、歷年成績批次匯入、JSON 備份推送與金流參數設定。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. 區塊 4：跑者常見問題 (FAQ Accordion) -->
+    <section id="faq" class="scroll-mt-20">
+      <div class="flex items-center gap-3 pb-2.5 mb-5 border-b border-sky-400/25">
+        <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-500 to-sky-300 text-[#06101f] font-black flex items-center justify-center text-sm shrink-0">4</span>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-white">跑者常見問題（FAQ）</h2>
+      </div>
+
+      <div class="space-y-3">
+        <details class="group bg-[#0f2240]/75 border border-sky-400/25 open:border-sky-400/55 rounded-2xl p-4 transition-colors">
+          <summary class="cursor-pointer font-bold text-sm sm:text-base text-white flex items-center justify-between gap-3 select-none">
+            <span>Q1：協作團報在團長送單前，會先佔掉活動名額嗎？</span>
+            <span class="faq-icon text-sky-400 font-black text-lg transition-transform duration-200 shrink-0">＋</span>
+          </summary>
+          <div class="mt-3 pt-3 border-t border-slate-500/25 text-sm text-slate-300 leading-relaxed">
+            不會。草稿獨立存於雲端暫存表，不預扣名額也不會外洩個資；待團長確認全團名單並按下「正式送出團報」時，系統才會一次核對並正式扣減名額。
+          </div>
+        </details>
+
+        <details class="group bg-[#0f2240]/75 border border-sky-400/25 open:border-sky-400/55 rounded-2xl p-4 transition-colors">
+          <summary class="cursor-pointer font-bold text-sm sm:text-base text-white flex items-center justify-between gap-3 select-none">
+            <span>Q2：開團時是早鳥價，但團長在早鳥截止後才送單怎麼辦？</span>
+            <span class="faq-icon text-sky-400 font-black text-lg transition-transform duration-200 shrink-0">＋</span>
+          </summary>
+          <div class="mt-3 pt-3 border-t border-slate-500/25 text-sm text-slate-300 leading-relaxed">
+            系統在團長管理頁與送單當下會自動依「當下有效費率」重新計算全團總額並醒目標示差異，確保匯款金額正確無爭議。
+          </div>
+        </details>
+
+        <details class="group bg-[#0f2240]/75 border border-sky-400/25 open:border-sky-400/55 rounded-2xl p-4 transition-colors">
+          <summary class="cursor-pointer font-bold text-sm sm:text-base text-white flex items-center justify-between gap-3 select-none">
+            <span>Q3：使用 iPhone 無法自助 NFC 寫卡報到怎麼辦？</span>
+            <span class="faq-icon text-sky-400 font-black text-lg transition-transform duration-200 shrink-0">＋</span>
+          </summary>
+          <div class="mt-3 pt-3 border-t border-slate-500/25 text-sm text-slate-300 leading-relaxed">
+            因 iOS 瀏覽器尚未開放 Web NFC 寫入權限，iPhone 或無 NFC 功能手機之跑者，請於報到時間至現場發卡櫃檯由工作人員協助寫卡報到即可。
+          </div>
+        </details>
+
+        <details class="group bg-[#0f2240]/75 border border-sky-400/25 open:border-sky-400/55 rounded-2xl p-4 transition-colors">
+          <summary class="cursor-pointer font-bold text-sm sm:text-base text-white flex items-center justify-between gap-3 select-none">
+            <span>Q4：為什麼完賽後暫時還無法下載完賽證書？</span>
+            <span class="faq-icon text-sky-400 font-black text-lg transition-transform duration-200 shrink-0">＋</span>
+          </summary>
+          <div class="mt-3 pt-3 border-t border-slate-500/25 text-sm text-slate-300 leading-relaxed">
+            系統採雙重把關機制：除選手狀態須為「已完賽」外，還須待主辦單位確認全場成績無誤並完成「結案鎖定（LOCK）」後，即會正式開放下載高清完賽證書。
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- 7. 區塊 5：PWA 安裝教學與頁尾 CTA -->
+    <section id="pwa" class="scroll-mt-20">
+      <div class="flex items-center gap-3 pb-2.5 mb-5 border-b border-sky-400/25">
+        <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-500 to-sky-300 text-[#06101f] font-black flex items-center justify-center text-sm shrink-0">5</span>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-white">將「跑管家」加入手機桌面（免逛商店）</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-gradient-to-br from-sky-500/15 to-[#0f2240]/85 border border-sky-400/30 rounded-2xl p-5">
+          <strong class="block text-sky-300 text-base mb-1.5">🤖 Android 手機（Chrome 瀏覽器）</strong>
+          <p class="text-sm text-slate-300 leading-relaxed">開啟跑管家首頁後，點擊底部提示列「📲 立即安裝」，或點右上角選單選擇「安裝應用程式」，即可在桌面建立專屬圖示。</p>
+        </div>
+        <div class="bg-gradient-to-br from-sky-500/15 to-[#0f2240]/85 border border-sky-400/30 rounded-2xl p-5">
+          <strong class="block text-sky-300 text-base mb-1.5">🍎 iPhone 手機（Safari 瀏覽器）</strong>
+          <p class="text-sm text-slate-300 leading-relaxed">開啟跑管家首頁後，點擊底部「分享（↑）」圖示 → 選擇「加入主畫面」→ 點擊「新增」，即可全螢幕啟動使用。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 頁尾 CTA -->
+    <footer class="pt-8 border-t border-sky-400/25 text-center space-y-4">
+      <div>
+        <a href="./index.html" class="inline-flex items-center gap-2 bg-gradient-to-r from-sky-600 to-sky-500 hover:from-sky-500 hover:to-sky-400 text-white font-bold text-sm sm:text-base px-6 py-2.5 rounded-full shadow-lg shadow-sky-500/30 transition-all hover:-translate-y-0.5">
+          <span>🏃</span>
+          <span>立即前往跑管家主系統</span>
+    <!-- 頁尾資訊 -->
+    <footer class="pt-8 border-t border-sky-400/25 text-center">
+      <p class="text-xs sm:text-sm text-slate-400">
+        社團法人台灣超級馬拉松運動協會（TUR）｜跑管家路跑賽事管理系統 v7.3-collab
+      </p>
+    </footer>
+
+  </main>
+
+  <script>
+    // 切換核心功能頁籤
+    function switchTab(panelId, btn) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.remove('active', 'bg-gradient-to-r', 'from-sky-600', 'to-sky-500', 'text-white', 'shadow-lg', 'shadow-sky-500/25', 'border-transparent');
+        b.classList.add('bg-[#0f2240]/75', 'text-slate-300', 'border-sky-400/25');
+      });
+
+      const target = document.getElementById(panelId);
+      if (target) target.classList.add('active');
+
+      btn.classList.remove('bg-[#0f2240]/75', 'text-slate-300', 'border-sky-400/25');
+      btn.classList.add('active', 'bg-gradient-to-r', 'from-sky-600', 'to-sky-500', 'text-white', 'shadow-lg', 'shadow-sky-500/25', 'border-transparent');
+    }
+
+    // 切換全域字體縮放 (A / A+ / A++)
+    function setFontScale(scale, btn) {
+      document.documentElement.style.setProperty('--font-scale', scale);
+      document.querySelectorAll('.font-btn').forEach(b => {
+        b.classList.remove('active', 'bg-sky-400', 'text-[#06101f]');
+        b.classList.add('text-slate-300');
+      });
+      btn.classList.remove('text-slate-300');
+      btn.classList.add('active', 'bg-sky-400', 'text-[#06101f]');
+    }
+  </script>
+</body>
+</html>
