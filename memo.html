@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#071324" />
+  <title>跑管家｜TUR 路跑賽事管理系統 預期效益與功能介紹</title>
+  <style>
+    :root {
+      --bg-deep: #06101f;
+      --bg-navy: #0b1c36;
+      --bg-card: rgba(15, 34, 64, 0.78);
+      --bg-card-solid: #0f2240;
+      --border-hud: rgba(56, 189, 248, 0.24);
+      --border-strong: rgba(56, 189, 248, 0.48);
+      --cyan: #38bdf8;
+      --cyan-bright: #7dd3fc;
+      --gold: #facc15;
+      --emerald: #34d399;
+      --text-main: #f1f5f9;
+      --text-sub: #cbd5e1;
+      --text-muted: #94a3b8;
+      --radius: 16px;
+      --font-scale: 1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: calc(16px * var(--font-scale));
+    }
+
+    body {
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(14, 165, 233, 0.16), transparent 42%),
+        radial-gradient(circle at 85% 20%, rgba(250, 204, 21, 0.08), transparent 36%),
+        linear-gradient(180deg, #06101f 0%, #09182f 55%, #06101f 100%);
+      color: var(--text-main);
+      line-height: 1.65;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* Sticky Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: rgba(6, 16, 31, 0.86);
+      border-bottom: 1px solid var(--border-hud);
+    }
+
+    .topbar-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      font-style: italic;
+      font-weight: 900;
+      font-size: 1.35rem;
+      letter-spacing: 0.04em;
+      background: linear-gradient(90deg, #38bdf8, #facc15, #38bdf8);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shimmer 5s linear infinite;
+    }
+
+    @keyframes shimmer {
+      to { background-position: 200% center; }
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 1rem;
+      color: #fff;
+    }
+
+    .version-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--gold);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      background: rgba(250, 204, 21, 0.1);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .font-controls {
+      display: inline-flex;
+      background: rgba(15, 34, 64, 0.9);
+      border: 1px solid var(--border-hud);
+      border-radius: 999px;
+      padding: 2px;
+    }
+
+    .font-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-sub);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .font-btn.active {
+      background: var(--cyan);
+      color: #06101f;
+    }
+
+    .btn-home {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: linear-gradient(135deg, #0284c7, #0ea5e9);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 6px 14px;
+      border-radius: 999px;
+      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.35);
+      transition: transform 0.18s, box-shadow 0.18s;
+    }
+
+    .btn-home:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(14, 165, 233, 0.5);
+    }
+
+    /* Container */
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 22px 16px 56px;
+    }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, rgba(13, 35, 68, 0.94), rgba(7, 21, 43, 0.96));
+      border: 1px solid var(--border-strong);
+      border-radius: 22px;
+      padding: 30px 24px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.38);
+      margin-bottom: 24px;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      top: -60px;
+      right: -60px;
+      width: 240px;
+      height: 240px;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.22), transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-eyebrow {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--cyan-bright);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .hero h1 {
+      font-size: 1.85rem;
+      line-height: 1.3;
+      font-weight: 800;
+      margin-bottom: 10px;
+      color: #ffffff;
+    }
+
+    .hero h1 span {
+      color: var(--gold);
+    }
+
+    .hero-desc {
+      color: var(--text-sub);
+      font-size: 0.98rem;
+      max-width: 780px;
+      margin-bottom: 18px;
+    }
+
+    .hero-highlights {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .hl-chip {
+      background: rgba(6, 16, 31, 0.55);
+      border: 1px solid var(--border-hud);
+      border-left: 3px solid var(--cyan);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .hl-chip.gold { border-left-color: var(--gold); }
+    .hl-chip.green { border-left-color: var(--emerald); }
+
+    .hl-chip strong {
+      display: block;
+      font-size: 0.9rem;
+      color: #fff;
+      margin-bottom: 2px;
+    }
+
+    .hl-chip span {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Quick Nav */
+    .quick-nav {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-pill {
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid var(--border-hud);
+      color: var(--cyan-bright);
+      transition: all 0.2s;
+    }
+
+    .nav-pill:hover {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: var(--cyan);
+      color: #fff;
+    }
+
+    /* Section Header */
+    section {
+      margin-top: 30px;
+      scroll-margin-top: 76px;
+    }
+
+    .sec-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-hud);
+    }
+
+    .sec-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      color: #06101f;
+      font-weight: 900;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+    }
+
+    .sec-head h2 {
+      font-size: 1.32rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    /* Benefits Grid */
+    .benefits-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-hud);
+      border-radius: var(--radius);
+      padding: 18px;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+
+    .benefit-icon {
+      font-size: 1.45rem;
+      margin-bottom: 8px;
+    }
+
+    .card h3 {
+      font-size: 1.04rem;
+      font-weight: 700;
+      color: var(--cyan-bright);
+      margin-bottom: 6px;
+    }
+
+    .card p {
+      font-size: 0.9rem;
+      color: var(--text-sub);
+    }
+
+    /* Feature Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      background: rgba(15, 34, 64, 0.72);
+      border: 1px solid var(--border-hud);
+      color: var(--text-sub);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 9px 15px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--cyan);
+      color: #fff;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #0284c7, #0ea5e9);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(14, 165, 233, 0.3);
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .feature-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 14px;
+    }
+
+    .feature-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-hud);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+
+    .feature-item h4 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tag-new {
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: #06101f;
+      background: var(--gold);
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+
+    .feature-item p {
+      font-size: 0.9rem;
+      color: var(--text-sub);
+    }
+
+    /* 3-Step Flow Box */
+    .flow-box {
+      margin-top: 14px;
+      background: rgba(6, 16, 31, 0.65);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+
+    .flow-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--gold);
+      margin-bottom: 12px;
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .step-card {
+      background: rgba(15, 34, 64, 0.85);
+      border: 1px solid var(--border-hud);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .step-num {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #06101f;
+      background: var(--cyan);
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .step-card strong {
+      display: block;
+      font-size: 0.94rem;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+
+    .step-card span {
+      font-size: 0.84rem;
+      color: var(--text-sub);
+    }
+
+    /* 5-Stage Admin Pipeline */
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stage {
+      background: rgba(6, 16, 31, 0.7);
+      border: 1px solid var(--border-hud);
+      border-top: 3px solid var(--cyan);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .stage-no {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+
+    .stage strong {
+      display: block;
+      font-size: 0.94rem;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+
+    .stage p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* Roles Grid */
+    .roles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+    }
+
+    .role-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-hud);
+      border-radius: 14px;
+      padding: 15px;
+    }
+
+    .role-name {
+      font-weight: 800;
+      font-size: 0.96rem;
+      color: var(--gold);
+      margin-bottom: 5px;
+    }
+
+    .role-desc {
+      font-size: 0.86rem;
+      color: var(--text-sub);
+    }
+
+    /* FAQ Accordion */
+    .faq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    details.faq-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-hud);
+      border-radius: 14px;
+      padding: 13px 16px;
+      transition: border-color 0.2s;
+    }
+
+    details.faq-item[open] {
+      border-color: var(--border-strong);
+    }
+
+    details.faq-item summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #fff;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    details.faq-item summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.faq-item summary::after {
+      content: "＋";
+      color: var(--cyan);
+      font-weight: 900;
+      font-size: 1.05rem;
+      flex-shrink: 0;
+    }
+
+    details.faq-item[open] summary::after {
+      content: "－";
+      color: var(--gold);
+    }
+
+    .faq-ans {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.25);
+      font-size: 0.89rem;
+      color: var(--text-sub);
+    }
+
+    /* PWA Install Box */
+    .pwa-box {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .pwa-card {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.12), rgba(15, 34, 64, 0.85));
+      border: 1px solid var(--border-hud);
+      border-radius: 14px;
+      padding: 15px 16px;
+    }
+
+    .pwa-card strong {
+      display: block;
+      color: var(--cyan-bright);
+      font-size: 0.95rem;
+      margin-bottom: 5px;
+    }
+
+    .pwa-card p {
+      font-size: 0.86rem;
+      color: var(--text-sub);
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 40px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border-hud);
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+    }
+
+    .footer-cta {
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .hero { padding: 22px 16px; }
+      .hero h1 { font-size: 1.48rem; }
+      .brand-title { font-size: 0.92rem; }
+      .version-pill { display: none; }
+      .tab-btn { flex: 1 1 calc(50% - 8px); text-align: center; padding: 8px 10px; font-size: 0.85rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-logo">TUR</span>
+        <span class="brand-title">跑管家｜系統介紹</span>
+        <span class="version-pill">v7.3-collab</span>
+      </div>
+      <div class="topbar-actions">
+        <div class="font-controls" aria-label="字體大小切換">
+          <button class="font-btn active" data-scale="1" onclick="setFontScale(1, this)">A</button>
+          <button class="font-btn" data-scale="1.1" onclick="setFontScale(1.1, this)">A+</button>
+          <button class="font-btn" data-scale="1.22" onclick="setFontScale(1.22, this)">A++</button>
+        </div>
+        <a class="btn-home" href="./index.html">🏠 返回首頁</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero Section -->
+    <section class="hero" style="margin-top: 0;">
+      <div class="hero-eyebrow">社團法人台灣超級馬拉松運動協會（TUR）一體化 PWA 平台</div>
+      <h1>跑管家 <span>TUR 路跑賽事管理系統</span></h1>
+      <p class="hero-desc">
+        整合「多元線上報名、協作式團報、對帳配號、離線優先 Web NFC 晶片計時、GPX 即時賽道地圖追蹤、歷年成績與八百壯士英雄榜、DUV 送審及完賽證書」全流程，無論跑者或主辦團隊，用手機或電腦打開即可使用。
+      </p>
+
+      <div class="hero-highlights">
+        <div class="hl-chip gold">
+          <strong>🌐 協作式線上團報（NEW）</strong>
+          <span>團長開團傳 LINE → 各地團員自填 → 團長統一匯款</span>
+        </div>
+        <div class="hl-chip">
+          <strong>📡 Web NFC 離線計時</strong>
+          <span>手機自助寫卡報到、棄賽回報，斷網照常感應補傳</span>
+        </div>
+        <div class="hl-chip green">
+          <strong>🗺️ 即時戰情與賽道地圖</strong>
+          <span>免登入看分組動態排名、GPX 軌跡與親友釘選</span>
+        </div>
+        <div class="hl-chip">
+          <strong>🏆 英雄榜與高清證書</strong>
+          <span>自動歸併八百壯士、一鍵下載官方／客製完賽證書</span>
+        </div>
+      </div>
+
+      <nav class="quick-nav" aria-label="頁面快速導覽">
+        <a class="nav-pill" href="#benefits">✨ 預期效益</a>
+        <a class="nav-pill" href="#features">🧩 核心功能</a>
+        <a class="nav-pill" href="#roles">🛡️ 角色權責</a>
+        <a class="nav-pill" href="#faq">❓ 常見問題</a>
+        <a class="nav-pill" href="#pwa">📲 安裝到桌面</a>
+      </nav>
+    </section>
+
+    <!-- Section 1: 預期效益 -->
+    <section id="benefits">
+      <div class="sec-head">
+        <span class="sec-badge">1</span>
+        <h2>系統預期效益</h2>
+      </div>
+      <div class="benefits-grid">
+        <article class="card">
+          <div class="benefit-icon">⚡</div>
+          <h3>大幅節省人力與對帳成本</h3>
+          <p>整合個人、單機團報、協作團報與多場聯報，支援整團一鍵入帳、PAYUNi 自動銷帳配號與自動寄信，顯著減少人工核帳作業。</p>
+        </article>
+        <article class="card">
+          <div class="benefit-icon">🤝</div>
+          <h3>優化跑團揪團與報名體驗</h3>
+          <p>首創協作式線上團報，團員透過 LINE 連結自助填報，草稿隔離不佔名額且嚴格去個資，跨早鳥期自動重算金額，減輕團長負擔。</p>
+        </article>
+        <article class="card">
+          <div class="benefit-icon">🛡️</div>
+          <h3>強化現場計時穩定與安全</h3>
+          <p>離線優先（Offline-First）Web NFC 架構，山區斷網仍可毫秒感應暫存並自動補傳；結合選手自助報到、DNF 棄賽回報與 GPX 地圖追蹤。</p>
+        </article>
+        <article class="card">
+          <div class="benefit-icon">✅</div>
+          <h3>落實標準化流程與防呆把關</h3>
+          <p>後台「五階段把關作業流」搭配四層角色權限隔離、最終配號交棒與 LOCK 結案 3 大防呆，有效杜絕誤操作與資料污染。</p>
+        </article>
+        <article class="card">
+          <div class="benefit-icon">🏅</div>
+          <h3>提升品牌形象與國際接軌</h3>
+          <p>提供免登入即時成績戰情室、歷年成績歸併與「八百壯士英雄榜」，並可一鍵匯出 DUV 國際超馬送審格式與批次高清完賽證書。</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Section 2: 各功能介紹綱要 -->
+    <section id="features">
+      <div class="sec-head">
+        <span class="sec-badge">2</span>
+        <h2>各功能介紹綱要</h2>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" onclick="switchTab('tab-reg', this)">📝 活動報名</button>
+        <button class="tab-btn" onclick="switchTab('tab-nfc', this)">📡 晶片計時</button>
+        <button class="tab-btn" onclick="switchTab('tab-score', this)">🏆 成績與證書</button>
+        <button class="tab-btn" onclick="switchTab('tab-admin', this)">⚙️ 賽事後台</button>
+      </div>
+
+      <!-- Tab 1: 活動報名 -->
+      <div id="tab-reg" class="tab-panel active">
+        <div class="feature-list">
+          <div class="feature-item">
+            <h4>👤 會員中心與個人報名</h4>
+            <p>支援會員資料與 5 種飲食習慣（葷／全素／蛋奶／五辛／鍋邊）一鍵帶入；卡片直接預覽富文本簡章、自動判別早鳥價，並支援住宿費與運動用品自填加購。</p>
+          </div>
+          <div class="feature-item">
+            <h4>👥 團體報名 <span class="tag-new">v7.3 新增協作</span></h4>
+            <p>支援 2～50 人團報，提供「單機一次填寫」與「協作式線上團報」雙模式；後台可整團一鍵入帳配號並合併寄送通知信。</p>
+          </div>
+          <div class="feature-item">
+            <h4>🛒 多場聯合報名</h4>
+            <p>一次填表即可勾選同一承辦人名下多場賽事，產生唯一合併單號，辦理一次匯款即可跨場完成對帳配號。</p>
+          </div>
+          <div class="feature-item">
+            <h4>🔍 45 分鐘雙因子查改</h4>
+            <p>憑「身分證＋序號／團報碼／Email」驗證；未繳費前可自改組別、加購與末五碼，已繳費仍可微調聯絡與飲食資訊，團長可管理全團名單。</p>
+          </div>
+        </div>
+
+        <div class="flow-box">
+          <div class="flow-title">🌐 協作式線上團報 3 步驟流程</div>
+          <div class="steps-grid">
+            <div class="step-card">
+              <span class="step-num">STEP 1</span>
+              <strong>團長開團取得連結</strong>
+              <span>填團名與團長資料（免填末五碼），立即取得專屬團報碼與 LINE 揪團文案。</span>
+            </div>
+            <div class="step-card">
+              <span class="step-num">STEP 2</span>
+              <strong>各地團員自助填報</strong>
+              <span>點連結進入去個資名單頁，自行選組別加購加入；送單前憑本人身分證可自改或退出。</span>
+            </div>
+            <div class="step-card">
+              <span class="step-num">STEP 3</span>
+              <strong>團長彙整統一匯款</strong>
+              <span>核對名單（可代填長輩或移除誤入者）→ 統一匯款填末五碼 → 一鍵轉正式報名並寄信。</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: 晶片計時 -->
+      <div id="tab-nfc" class="tab-panel">
+        <div class="feature-list">
+          <div class="feature-item">
+            <h4>✍️ 選手自助寫卡報到 ＆ 查卡</h4>
+            <p>使用具 NFC 功能之 Android 手機（Chrome）核對身分後，貼近空白晶片卡即可秒速寫卡並自動標記報到，或隨時感應查詢卡內號碼布與組別。（iPhone 跑者可至現場櫃檯由志工協助）</p>
+          </div>
+          <div class="feature-item">
+            <h4>🛑 賽中棄賽回報（DNF）</h4>
+            <p>所有手機皆可使用。賽途中若身體不適退賽，可透過 NFC 或手動輸入即時回報大會，利於掌控賽道人數與安排安全接駁。</p>
+          </div>
+          <div class="feature-item">
+            <h4>📱 作業人員三步驟站點執勤</h4>
+            <p>依「選活動 → 選站點 → 帳密驗證」登入，嚴格鎖定單一站點權限；內建防連刷防抖、手動補登號碼布、戶外強光模式與紅黃綠全螢幕聲光回饋。</p>
+          </div>
+          <div class="feature-item">
+            <h4>☁️ 離線優先與自動補傳</h4>
+            <p>山區或訊號微弱時，感應紀錄毫秒級寫入本機 IndexedDB，背景每 12 秒自動批次合併上傳，恢復網路亦可一鍵雙向同步。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 3: 成績與證書 -->
+      <div id="tab-score" class="tab-panel">
+        <div class="feature-list">
+          <div class="feature-item">
+            <h4>📊 即時成績戰情室（免登入）</h4>
+            <p>強制分組即時呈現動態排名、號碼布徽章、最新通過站點（亮黃框標示）、累積里程／圈數、均速與完賽時間。</p>
+          </div>
+          <div class="feature-item">
+            <h4>🗺️ GPX / KML 即時賽道地圖</h4>
+            <p>承辦人匯入路線軌跡後，跑者與親友可直接於地圖檢視各檢查站、關門時間與選手推估位置，支援「釘選關注親友」與連結分享。</p>
+          </div>
+          <div class="feature-item">
+            <h4>🏅 歷年成績與八百壯士英雄榜</h4>
+            <p>整合歷屆與已結案賽事紀錄，純時間格式（HH:mm:ss）即時篩選；系統自動歸併 100K+ 資格場次，提供當年度收合式英雄榜明細。</p>
+          </div>
+          <div class="feature-item">
+            <h4>📜 完賽證書中心</h4>
+            <p>採「活動已結案＋選手已完賽」雙重把關，於瀏覽器即時高清繪製官方公版或承辦人客製化底圖完賽證書，一鍵下載珍藏。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 4: 賽事後台 -->
+      <div id="tab-admin" class="tab-panel">
+        <div class="pipeline">
+          <div class="stage">
+            <div class="stage-no">STAGE 1</div>
+            <strong>活動設定</strong>
+            <p>一般距離／計時繞圈、早鳥、富文本簡章、GPX 路線與自訂欄位</p>
+          </div>
+          <div class="stage">
+            <div class="stage-no">STAGE 2</div>
+            <strong>對帳配號</strong>
+            <p>團報／聯報一鍵入帳、外部 11 欄名單匯入與最終配號交棒</p>
+          </div>
+          <div class="stage">
+            <div class="stage-no">STAGE 3</div>
+            <strong>晶片整備</strong>
+            <p>各站作業員綁定檢核、NFC 寫卡驗證、鳴槍起跑統一套用</p>
+          </div>
+          <div class="stage">
+            <div class="stage-no">STAGE 4</div>
+            <strong>賽道管制</strong>
+            <p>各站通過人數監控、未歸隊預警與異常感應一鍵作廢</p>
+          </div>
+          <div class="stage">
+            <div class="stage-no">STAGE 5</div>
+            <strong>結案鎖定</strong>
+            <p>降組罰秒調整、3 大防呆檢核、輸入 LOCK 結案並開放證書</p>
+          </div>
+        </div>
+
+        <div class="feature-list">
+          <div class="feature-item">
+            <h4>📦 專區 2｜報表匯出 ＆ 批次證書</h4>
+            <p>一鍵匯出全場成績 Excel、DUV 國際超馬送審表與八百壯士彙整表；內建客製化證書設計器，支援批次匯出 .zip 圖檔包或合併 .pdf 證書冊。</p>
+          </div>
+          <div class="feature-item">
+            <h4>📢 專區 3～5 ＆ 雲端同步</h4>
+            <p>包含首頁最新消息排程發布、四層權責與作業員站點鎖定（專區 3）、歷年 13 欄成績匯入（專區 4），以及 Google 試算表 12 表雙向同步與 JSON 備份還原（專區 5）。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: 四層角色權責速覽 -->
+    <section id="roles">
+      <div class="sec-head">
+        <span class="sec-badge">3</span>
+        <h2>四層角色權責速覽</h2>
+      </div>
+      <div class="roles-grid">
+        <div class="role-card">
+          <div class="role-name">🏃 民眾 / 跑者（免登入）</div>
+          <div class="role-desc">瀏覽簡章、參與個人／團報／協作團報／聯報、45 分鐘查改、自助 NFC 寫卡報到、查成績地圖與下載完賽證書。</div>
+        </div>
+        <div class="role-card">
+          <div class="role-name">📡 現場作業員 (operator)</div>
+          <div class="role-desc">嚴格鎖定「單一活動＋單一站點」（寫卡／報到／CP 站／終點／繞圈），專注現場感應執勤，禁止進入後台管理。</div>
+        </div>
+        <div class="role-card">
+          <div class="role-name">🏟️ 賽事承辦人 (organizer)</div>
+          <div class="role-desc">獨立管理本人名下賽事，涵蓋專區 1 五階段把關、專區 2 結案報表與批次證書、最新消息發布與精簡雲端同步。</div>
+        </div>
+        <div class="role-card">
+          <div class="role-name">🛡️ 最高管理員 (super_admin)</div>
+          <div class="role-desc">全平台專區 1～5 管理、跨承辦人檢視、帳號權限分配、歷年成績批次匯入、JSON 備份推送與金流參數設定。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: 跑者常見問題 FAQ -->
+    <section id="faq">
+      <div class="sec-head">
+        <span class="sec-badge">4</span>
+        <h2>跑者常見問題（FAQ）</h2>
+      </div>
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary>Q1：協作團報在團長送單前，會先佔掉活動名額嗎？</summary>
+          <div class="faq-ans">不會。草稿獨立存於雲端暫存表，不預扣名額也不會外洩個資；待團長確認全團名單並按下「正式送出團報」時，系統才會一次核對並正式扣減名額。</div>
+        </details>
+        <details class="faq-item">
+          <summary>Q2：開團時是早鳥價，但團長在早鳥截止後才送單怎麼辦？</summary>
+          <div class="faq-ans">系統在團長管理頁與送單當下會自動依「當下有效費率」重新計算全團總額並醒目標示差異，確保匯款金額正確無爭議。</div>
+        </details>
+        <details class="faq-item">
+          <summary>Q3：使用 iPhone 無法自助 NFC 寫卡報到怎麼辦？</summary>
+          <div class="faq-ans">因 iOS 瀏覽器尚未開放 Web NFC 寫入權限，iPhone 或無 NFC 功能手機之跑者，請於報到時間至現場發卡櫃檯由工作人員協助寫卡報到即可。</div>
+        </details>
+        <details class="faq-item">
+          <summary>Q4：為什麼完賽後暫時還無法下載完賽證書？</summary>
+          <div class="faq-ans">系統採雙重把關機制：除選手狀態須為「已完賽」外，還須待主辦單位確認全場成績無誤並完成「結案鎖定（LOCK）」後，即會正式開放下載高清完賽證書。</div>
+        </details>
+      </div>
+    </section>
+
+    <!-- Section 5: PWA 安裝 -->
+    <section id="pwa">
+      <div class="sec-head">
+        <span class="sec-badge">5</span>
+        <h2>將「跑管家」加入手機桌面（免逛商店）</h2>
+      </div>
+      <div class="pwa-box">
+        <div class="pwa-card">
+          <strong>🤖 Android 手機（Chrome 瀏覽器）</strong>
+          <p>開啟跑管家首頁後，點擊底部提示列「📲 立即安裝」，或點右上角選單選擇「安裝應用程式」，即可在桌面建立專屬圖示。</p>
+        </div>
+        <div class="pwa-card">
+          <strong>🍎 iPhone 手機（Safari 瀏覽器）</strong>
+          <p>開啟跑管家首頁後，點擊底部「分享（↑）」圖示 → 選擇「加入主畫面」→ 點擊「新增」，即可全螢幕啟動使用。</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="footer-cta">
+        <a class="btn-home" href="./index.html">🏃 立即前往跑管家主系統</a>
+      </div>
+      <p>社團法人台灣超級馬拉松運動協會（TUR）｜跑管家路跑賽事管理系統 v7.3-collab</p>
+    </footer>
+  </main>
+
+  <script>
+    function switchTab(panelId, btn) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(panelId).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function setFontScale(scale, btn) {
+      document.documentElement.style.setProperty('--font-scale', scale);
+      document.querySelectorAll('.font-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+  </script>
+</body>
+</html>
